@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import logoFreshwash from "../assets/freshwash-logo.png";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
+import { Facebook, Instagram, Twitter, Mail, Phone, MapPin, Youtube } from "lucide-react";
 
 const MainLayout = ({ children }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -130,8 +131,102 @@ const MainLayout = ({ children }) => {
       {/* Main Content */}
       <main className="flex-1">{children}</main>
 
-      {/* Footer */}
-      <footer className="text-center text-gray-500 text-sm py-3 bg-[#F8F8F8]">© FreshWash 2025</footer>
+      {/* Footer - Tokopedia Style */}
+      <footer className="bg-white border-t border-gray-200">
+        <div className="container mx-auto px-6 py-10">
+          {/* Top Section */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+            {/* Company Info */}
+            <div>
+              <img src={logoFreshwash} alt="FreshWash" className="h-10 mb-4" />
+              <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                Layanan cuci kendaraan profesional dengan kualitas terbaik dan harga terjangkau.
+              </p>
+              <div className="flex gap-3">
+                <a href="#" className="w-8 h-8 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition group">
+                  <Facebook className="w-4 h-4 text-gray-600 group-hover:text-white" />
+                </a>
+                <a href="#" className="w-8 h-8 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition group">
+                  <Instagram className="w-4 h-4 text-gray-600 group-hover:text-white" />
+                </a>
+                <a href="#" className="w-8 h-8 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition group">
+                  <Twitter className="w-4 h-4 text-gray-600 group-hover:text-white" />
+                </a>
+                <a href="#" className="w-8 h-8 bg-gray-100 hover:bg-gray-800 rounded-full flex items-center justify-center transition group">
+                  <Youtube className="w-4 h-4 text-gray-600 group-hover:text-white" />
+                </a>
+              </div>
+            </div>
+
+            {/* FreshWash */}
+            <div>
+              <h3 className="font-bold text-gray-800 mb-4">FreshWash</h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link to="/" className="text-gray-600 hover:text-gray-800 transition">Beranda</Link>
+                </li>
+                <li>
+                  <Link to="/about" className="text-gray-600 hover:text-gray-800 transition">Tentang Kami</Link>
+                </li>
+                <li>
+                  <Link to="/services" className="text-gray-600 hover:text-gray-800 transition">Layanan</Link>
+                </li>
+                <li>
+                  <Link to="/profile" className="text-gray-600 hover:text-gray-800 transition">Profile</Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Layanan */}
+            <div>
+              <h3 className="font-bold text-gray-800 mb-4">Kelola Pesanan</h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <Link to="/reservation" className="text-gray-600 hover:text-gray-800 transition">Reservasi</Link>
+                </li>
+                <li>
+                  <Link to="/your-reservation" className="text-gray-600 hover:text-gray-800 transition">Reservasi Anda</Link>
+                </li>
+                <li>
+                  <Link to="/on-progress" className="text-gray-600 hover:text-gray-800 transition">Sedang Dikerjakan</Link>
+                </li>
+                <li>
+                  <Link to="/history" className="text-gray-600 hover:text-gray-800 transition">Riwayat</Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Hubungi Kami */}
+            <div>
+              <h3 className="font-bold text-gray-800 mb-4">Hubungi Kami</h3>
+              <ul className="space-y-3 text-sm">
+                <li className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-gray-600 mt-0.5 flex-shrink-0" />
+                  <span className="text-gray-600">Jl. Raya Cuci No. 123, Jakarta Selatan</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-gray-600">+62 812-3456-7890</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-gray-600">info@freshwash.com</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Section */}
+          <div className="border-t border-gray-200 pt-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p className="text-gray-500 text-xs">© 2025 FreshWash. Hak Cipta Dilindungi.</p>
+            <div className="flex gap-6 text-xs text-gray-500">
+              <a href="#" className="hover:text-gray-800 transition">Panduan</a>
+              <a href="#" className="hover:text-gray-800 transition">Ketentuan</a>
+              <a href="#" className="hover:text-gray-800 transition">Privasi</a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

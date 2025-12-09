@@ -34,6 +34,8 @@ const Router = () => {
       <Route path="/profile" element={<Profile />} />
       <Route path="/profile/edit" element={<EditProfile />} />
       <Route path="/profile/orders" element={<YourReservation />} />
+      <Route path="/your-reservation" element={<YourReservation />} />
+      <Route path="/payment-result" element={<YourReservation />} />
       <Route path="/profile/on-progress" element={<OnProgress />} />
       <Route path="/profile/history" element={<History />} />
       

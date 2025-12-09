@@ -15,12 +15,37 @@ router.post("/", authMiddleware, async (req, res) => {
   }
 
   try {
+    // Get or create queue counter for today
+    const today = new Date().toISOString().split('T')[0];
+    
+    let [counterResult] = await db.execute(
+      `SELECT last_queue_number FROM queue_counter WHERE queue_date = ?`,
+      [today]
+    );
+
+    let queueNumber;
+    if (counterResult.length > 0) {
+      // Increment existing counter
+      queueNumber = counterResult[0].last_queue_number + 1;
+      await db.execute(
+        `UPDATE queue_counter SET last_queue_number = ? WHERE queue_date = ?`,
+        [queueNumber, today]
+      );
+    } else {
+      // Create new counter for today
+      queueNumber = 1;
+      await db.execute(
+        `INSERT INTO queue_counter (queue_date, last_queue_number) VALUES (?, ?)`,
+        [today, queueNumber]
+      );
+    }
+
     // Insert ke tabel orders
     const [result] = await db.execute(
       `INSERT INTO orders 
-        (user_id, customer_name, service_id, plate_number, order_date, time_order, car_size, final_price, status) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [userId, name, serviceId, plateNumber, orderDate, timeOrder, carSize, finalPrice, "pending"]
+        (user_id, customer_name, service_id, plate_number, order_date, time_order, car_size, final_price, status, queue_number) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [userId, name, serviceId, plateNumber, orderDate, timeOrder, carSize, finalPrice, "pending", queueNumber]
     );
 
     const insertedId = result.insertId;
@@ -36,6 +61,7 @@ router.post("/", authMiddleware, async (req, res) => {
       message: "Reservasi berhasil",
       order_id: insertedId,
       order_code: orderCode,
+      queue_number: queueNumber,
     });
   } catch (err) {
     console.error("Gagal menyimpan ke database:", err);

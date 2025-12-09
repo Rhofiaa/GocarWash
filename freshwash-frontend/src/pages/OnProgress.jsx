@@ -1,86 +1,76 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import MainLayout from "../layouts/MainLayout";
-import Swal from "sweetalert2";
 import { motion } from "framer-motion";
+import { AlertCircle, Loader } from "lucide-react";
+
+// Helper function untuk parse tanggal dengan benar (avoid timezone shift)
+const formatDateFromString = (dateString) => {
+  if (!dateString) return "-";
+  const parts = dateString.split("-");
+  if (parts.length !== 3) return dateString;
+  const [year, month, day] = parts;
+  const date = new Date(year, parseInt(month) - 1, day);
+  return date.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+};
 
 const OnProgress = () => {
-  const [reservation, setReservation] = useState(null);
+  const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const statusMapping = {
-    pending: "Pending",
-    scheduled: "Terjadwal",
-    dibatalkan: "Reservasi Dibatalkan",
-    dalam_antrian: "Dalam Antrean",
-    sedang_dicuci: "Sedang Proses Pencucian",
-    pencucian_selesai: "Pencucian Selesai, Kendaraan dapat diambil",
-    selesai: "Reservasi Selesai",
+    dalam_antrian: "Dalam Antrian",
+    sedang_dicuci: "Sedang Dicuci",
+    pencucian_selesai: "Pencucian Selesai",
+  };
+
+  const statusColors = {
+    dalam_antrian: "bg-blue-50 text-blue-700 border-blue-200",
+    sedang_dicuci: "bg-orange-50 text-orange-700 border-orange-200",
+    pencucian_selesai: "bg-green-50 text-green-700 border-green-200",
   };
 
   useEffect(() => {
-    const fetchInProgressReservation = async () => {
+    const fetchInProgressReservations = async () => {
       try {
         const token = localStorage.getItem("token");
-        const response = await axios.get("http://localhost:3000/api/user/reservations/on-progress", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await axios.get(
+          `http://localhost:3000/api/user/reservations?t=${Date.now()}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-        if (response.data && Array.isArray(response.data) && response.data.length > 0) {
-          const updatedReservation = {
-            ...response.data[0],
-            status: statusMapping[response.data[0].status] || response.data[0].status,
-          };
-          setReservation(updatedReservation);
-        } else {
-          setReservation(null);
+        if (Array.isArray(response.data)) {
+          // Filter hanya yang sedang_dicuci, pencucian_selesai
+          const inProgress = response.data
+            .filter(res => ['sedang_dicuci', 'pencucian_selesai'].includes(res.status))
+            .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+          setReservations(inProgress);
         }
         setLoading(false);
       } catch (error) {
         setError("Gagal memuat data pencucian.");
         setLoading(false);
-        Swal.fire({
-          icon: "error",
-          title: "Oops...",
-          text: "Terjadi masalah dalam memuat data pencucian!",
-        });
       }
     };
 
-    fetchInProgressReservation();
+    fetchInProgressReservations();
   }, []);
 
   if (loading) {
     return (
       <MainLayout>
         <motion.div
-          className="max-w-xl mx-auto pt-6 px-6"
+          className="max-w-4xl mx-auto pt-6 px-4"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1 }}>
-          <div className="max-w-xl mx-auto pt-4 px-6">
-            <h2 className="text-2xl font-semibold mb-6">Pengerjaan Pencucian</h2>
-            <p>Memuat data pencucian...</p>
-          </div>
-        </motion.div>
-      </MainLayout>
-    );
-  }
-
-  if (error) {
-    return (
-      <MainLayout>
-        <motion.div
-          className="max-w-xl mx-auto pt-6 px-6"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1 }}>
-          <div className="max-w-xl mx-auto pt-4 px-6">
-            <h2 className="text-2xl font-semibold mb-6">Pengerjaan Pencucian</h2>
-            <p className="text-red-600">{error}</p>
+          animate={{ opacity: 1 }}>
+          <h2 className="text-2xl font-bold mb-6">Pengerjaan Pencucian</h2>
+          <div className="flex items-center justify-center py-12">
+            <Loader className="w-8 h-8 animate-spin text-gray-400" />
           </div>
         </motion.div>
       </MainLayout>
@@ -90,40 +80,66 @@ const OnProgress = () => {
   return (
     <MainLayout>
       <motion.div
-        className="max-w-xl mx-auto pt-6 px-6"
+        className="max-w-4xl mx-auto pt-6 px-4"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1 }}>
-        <div className="max-w-xl mx-auto pt-4 px-6">
-          <h2 className="text-2xl font-semibold mb-6">Pengerjaan Pencucian</h2>
-          {!reservation ? (
-            <p>Belum ada pencucian berlangsung. Yuk reservasi sekarang untuk cuci mobilmu!</p>
-          ) : (
-            <div className="bg-white p-6 shadow-md rounded-lg space-y-4">
-              <h3 className="text-xl font-semibold">Informasi Reservasi</h3>
-              <div className="space-y-2">
-                <p>
-                  <strong>ID Reservasi:</strong> {reservation.orderId}
-                </p>
-                <p>
-                  <strong>Plat Kendaraan:</strong> {reservation.plateNumber}
-                </p>
-                <p>
-                  <strong>Jenis Layanan:</strong> {reservation.servicePackage}
-                </p>
-                <p>
-                  <strong>Waktu Reservasi:</strong> {new Date(reservation.date).toLocaleString()}
-                </p>
-                <p>
-                  <strong>Status Pencucian:</strong> {reservation.status}
-                </p>
-                <p>
-                  <strong>Harga Total:</strong> Rp. {reservation.final_price}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+        animate={{ opacity: 1 }}>
+        <h2 className="text-2xl font-bold mb-6">Pengerjaan Pencucian</h2>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg mb-6 flex items-center gap-2">
+            <AlertCircle className="w-5 h-5" />
+            {error}
+          </div>
+        )}
+
+        {reservations.length === 0 ? (
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-8 text-center">
+            <p className="text-gray-600">Tidak ada pencucian yang sedang berlangsung.</p>
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {reservations.map((reservation) => (
+              <motion.div
+                key={reservation.id}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`border-2 rounded-lg p-6 ${statusColors[reservation.status] || 'bg-gray-50'}`}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">No Antrian</p>
+                    <p className="text-lg font-bold text-blue-700">#{reservation.queue_number || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">ID Reservasi</p>
+                    <p className="text-lg font-mono">{reservation.orderId || `FW-${reservation.id}`}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">Status</p>
+                    <p className="text-lg font-semibold">
+                      {statusMapping[reservation.status] || reservation.status}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">Plat Kendaraan</p>
+                    <p className="text-lg font-mono">{reservation.plate_number}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">Jenis Layanan</p>
+                    <p className="text-lg">{reservation.servicePackage}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">Tanggal Reservasi</p>
+                    <p className="text-lg">{formatDateFromString(reservation.order_date)}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold opacity-75">Harga</p>
+                    <p className="text-lg font-semibold">Rp {parseInt(reservation.final_price).toLocaleString('id-ID')}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </motion.div>
     </MainLayout>
   );

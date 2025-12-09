@@ -43,6 +43,43 @@ router.get('/profile', authMiddleware, async (req, res) => {
     }
 });
 
+router.get('/statistics', authMiddleware, async (req, res) => {
+    const userId = req.user.id;
+    try {
+        // Hitung total reservasi
+        const [totalRes] = await db.execute(
+            'SELECT COUNT(*) as count FROM orders WHERE user_id = ?',
+            [userId]
+        );
+        const totalReservasi = totalRes[0].count;
+
+        // Hitung reservasi sedang diproses (status: pending, dalam_antrian, sedang_dicuci)
+        const [sedangProses] = await db.execute(
+            `SELECT COUNT(*) as count FROM orders 
+             WHERE user_id = ? AND status IN ('pending', 'dalam_antrian', 'sedang_dicuci')`,
+            [userId]
+        );
+        const sedangProsesCount = sedangProses[0].count;
+
+        // Hitung reservasi selesai (status: selesai, pencucian_selesai)
+        const [selesai] = await db.execute(
+            `SELECT COUNT(*) as count FROM orders 
+             WHERE user_id = ? AND status IN ('selesai', 'pencucian_selesai')`,
+            [userId]
+        );
+        const selesaiCount = selesai[0].count;
+
+        res.json({
+            totalReservasi,
+            sedangProses: sedangProsesCount,
+            selesai: selesaiCount,
+        });
+    } catch (err) {
+        console.error("Gagal mengambil statistik:", err);
+        res.status(500).json({ message: 'Server error' });
+    }
+});
+
 router.put('/profile', authMiddleware, upload.single('photo'), async (req, res) => {
     const userId = req.user.id;
     const { name, email, phone, oldPassword, newPassword } = req.body;

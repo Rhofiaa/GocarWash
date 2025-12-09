@@ -56,7 +56,7 @@ exports.signIn = async (req, res) => {
 
     const role = cleanedEmail === "loginadmin@freshwash.com" ? "admin" : "user";
     const token = jwt.sign(
-      { id: user.user_id, email: user.email, name: user.name, role },
+      { id: user.user_id, email: user.email, name: user.name, phone: user.phone_number, role },
       process.env.JWT_SECRET,
       { expiresIn: '1d' }
     );
