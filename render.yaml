@@ -1,0 +1,36 @@
+services:
+  - type: web
+    name: gocarwash-app
+    runtime: node
+    rootDir: ./freshwash-backend
+    buildCommand: "cd ../freshwash-frontend && npm install && npm run build && cd ../freshwash-backend && npm install"
+    startCommand: "node app.js"
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
+      - key: DB_HOST
+        value: ${DB_HOST}
+      - key: DB_USER
+        value: ${DB_USER}
+      - key: DB_PASS
+        value: ${DB_PASS}
+      - key: DB_NAME
+        value: freshwash_db
+      - key: JWT_SECRET
+        value: ${JWT_SECRET}
+      - key: MIDTRANS_SERVER_KEY
+        value: ${MIDTRANS_SERVER_KEY}
+      - key: MIDTRANS_CLIENT_KEY
+        value: ${MIDTRANS_CLIENT_KEY}
+      - key: BASE_URL
+        value: ${RENDER_EXTERNAL_URL}
+      - key: NOTIFICATION_URL
+        value: ${RENDER_EXTERNAL_URL}/api/payments/notification
+
+  - type: pserv
+    name: gocarwash-db
+    runtime: mysql
+    plan: free
+    ipAllowList: []

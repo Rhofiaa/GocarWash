@@ -25,6 +25,10 @@ app.use(express.json());
 
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Serve frontend static files
+const frontendBuildPath = path.join(__dirname, '../freshwash-frontend/dist');
+app.use(express.static(frontendBuildPath));
+
 app.get('/', (req, res) => {
   res.send('FreshWash API is running');
 });
@@ -40,6 +44,11 @@ app.use('/api/admin', adminReservationsRoutes);
 app.use('/api/admin/users', adminDataUsersRoutes);
 app.use('/api/admin/reviews', adminReviewsRoutes);
 app.use('/api/payments', paymentRoutes);
+
+// Fallback to React app for non-API routes
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontendBuildPath, 'index.html'));
+});
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
